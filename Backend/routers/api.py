@@ -1,29 +1,3 @@
-# from fastapi import APIRouter
-# from pydantic import BaseModel
-# # from llm_provider import
-
-# router = APIRouter()
-
-# def mock_llm(topic: str) -> str:
-#     return f"This is a mocked response for topic '{topic}'"
-
-# # Input Schema
-
-# class TopicRequest(BaseModel):
-#     topic :str
-
-# # Output Schemas
-
-# class LLMResponse(BaseModel):
-#     topic : str
-#     response : str
-
-# @router.post("/generate", response_model=LLMResponse) 
-# def generate_topic(request: TopicRequest): # Send topic to LLM (mocked for now) 
-#     llm_text = mock_llm(request.topic) 
-#     return {"topic": request.topic, "response": llm_text}
-
-
 from fastapi import APIRouter
 from pydantic import BaseModel
 from workflow import build_graph, AgentState  # Import your graph & LLM
@@ -62,19 +36,6 @@ def generate_topic(request: TopicRequest):
         return {"topic": topic, "response": response_text}
     except Exception as e:
         return {"topic": topic, "response": f"Error: {str(e)}"}
-
-
-    # try:
-    #     # Run LangGraph
-    #     final_state = graph.invoke(initial_state, config)
-
-    #     # Decide LLM output
-    #     # If LangGraph produces draft, use it; otherwise, call default LLM (Gemini or Colab)
-    #     response_text = final_state.get("draft")
-    #     if not response_text or response_text.strip() == "":
-    #         response_text = default_llm.call(topic)
-
-    #     return {"topic": topic, "response": response_text}
 
     except Exception as e:
         return {"topic": topic, "response": f"Error running LangGraph or LLM: {str(e)}"}
