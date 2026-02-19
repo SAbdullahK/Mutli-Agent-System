@@ -1,5 +1,5 @@
 from crewai import Task, Crew
-from agents import researcher, writer, executor
+from agents import researcher, writer
 import operator
 from typing import TypedDict, Annotated, Optional
 import json
@@ -43,34 +43,6 @@ def write_node(state: AgentState) -> AgentState:
     update["draft"] = result
     return update
 
-# def critic_node(state: AgentState) -> AgentState:
-#     task = Task(
-#         description=f"Critique this draft: {state['draft']}",
-#         agent=critic,
-#         expected_output="JSON with scores and feedback"
-#     )
-#     crew = Crew(agents=[critic], tasks=[task], verbose=True)
-#     result = crew.kickoff()
-#     parsed = result.json()
-#     #parsed = json.loads(result)
-#     return {"feedback": parsed['feedback'], "scores": parsed['scores'], "average_score": parsed['average_score']}
-
-def execute_node(state: AgentState) -> AgentState:
-    task = Task(
-        description=f"Format this final draft professionally: {state['draft']}",
-        agent=executor,
-        expected_output="Formatted Markdown and text output"
-    )
-    crew = Crew(agents=[executor], tasks=[task], verbose=False)
-    result = crew.kickoff()
-    return {"final_output": result}
-
-# def decide_refine(state: AgentState) -> str:
-#     if state['iteration'] >= 3:
-#         return "executor"
-#     if state.get("average_score", 0) >= 8:
-#         return "executor"
-#     return "write"
 
 # Building Graph
 def build_graph():
@@ -78,12 +50,12 @@ def build_graph():
     workflow.add_node("research", research_node)
     workflow.add_node("write", write_node)
     # workflow.add_node("critic", critic_node)
-    workflow.add_node("executor", execute_node)
+    # workflow.add_node("executor", execute_node)
 
     # Edges Connect Nodes
     workflow.add_edge("research", "write")
-    workflow.add_edge("write", "executor")
-    workflow.add_edge("executor", END)
+    # workflow.add_edge("write", "executor")
+    workflow.add_edge("write", END)
 
     workflow.set_entry_point("research")
 
